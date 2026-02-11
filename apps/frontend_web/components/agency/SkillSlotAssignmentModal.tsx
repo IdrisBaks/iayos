@@ -73,6 +73,7 @@ export default function SkillSlotAssignmentModal({
   >({});
   const [primaryContactId, setPrimaryContactId] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [assignError, setAssignError] = useState<string | null>(null);
   const [employeeWorkloads, setEmployeeWorkloads] = useState<
     Record<number, EmployeeWorkload>
   >({});
@@ -118,6 +119,7 @@ export default function SkillSlotAssignmentModal({
   // Reset when modal closes
   useEffect(() => {
     if (!isOpen) {
+      setAssignError(null);
       setSlotSelections({});
       setPrimaryContactId(null);
       setExpandedSlots(new Set());
@@ -167,7 +169,7 @@ export default function SkillSlotAssignmentModal({
   const toggleEmployeeForSlot = (slotId: number, employeeId: number) => {
     const slot = skillSlots.find((s) => s.skill_slot_id === slotId);
     if (!slot) return;
-
+    setAssignError(null);
     setSlotSelections((prev) => {
       const currentSet = new Set(prev[slotId] || []);
       if (currentSet.has(employeeId)) {
@@ -256,17 +258,20 @@ export default function SkillSlotAssignmentModal({
     }
 
     if (assignments.length === 0) {
-      alert("Please select at least one employee");
+      setAssignError("Please select at least one employee.");
       return;
     }
 
     setIsSubmitting(true);
+    setAssignError(null);
     try {
       await onAssign(assignments, primaryContactId);
       onClose();
     } catch (error) {
       console.error("Assignment failed:", error);
-      alert(error instanceof Error ? error.message : "Assignment failed");
+      const message =
+        error instanceof Error ? error.message : "Assignment failed.";
+      setAssignError(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -583,6 +588,21 @@ export default function SkillSlotAssignmentModal({
             </div>
           )}
         </div>
+
+        {/* Inline error for assignment failures (e.g. employee already working) */}
+        {assignError && (
+          <div className="mx-6 mb-4 p-4 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2">
+            <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="text-sm font-medium text-red-800">Assignment failed</p>
+              <p className="text-sm text-red-700 mt-1">{assignError}</p>
+              <p className="text-xs text-red-600 mt-2">
+                If an employee is already on another job, remove them and choose
+                someone else, then try again.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Footer */}
         <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex items-center justify-between">

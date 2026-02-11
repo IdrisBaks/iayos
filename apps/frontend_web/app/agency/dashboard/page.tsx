@@ -13,7 +13,6 @@ import {
   Users,
   Clock,
   CheckCircle,
-  AlertCircle,
   ArrowRight,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -316,9 +315,8 @@ export default function AgencyDashboardPage() {
                                 {job.assignedEmployeeName}
                               </span>
                             ) : (
-                              <span className="text-xs text-orange-600 flex items-center gap-1">
-                                <AlertCircle className="w-3 h-3" />
-                                Unassigned
+                              <span className="text-xs text-gray-500 flex items-center gap-1">
+                                No assignee
                               </span>
                             )}
                             <span className="text-xs text-gray-400">•</span>
@@ -379,10 +377,6 @@ export default function AgencyDashboardPage() {
                                 dailyRate={job.daily_rate_agreed}
                                 durationDays={job.duration_days}
                               />
-                            </span>
-                            <span className="text-xs text-gray-400">•</span>
-                            <span className="text-xs text-orange-600 font-medium">
-                              Needs employee assignment
                             </span>
                           </div>
                         </div>

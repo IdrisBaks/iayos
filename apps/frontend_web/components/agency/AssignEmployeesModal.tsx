@@ -68,6 +68,7 @@ export default function AssignEmployeesModal({
   const [primaryContactId, setPrimaryContactId] = useState<number | null>(null);
   const [assignmentNotes, setAssignmentNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [assignError, setAssignError] = useState<string | null>(null);
   const [employeeWorkloads, setEmployeeWorkloads] = useState<
     Record<number, Employee["workload"]>
   >({});
@@ -105,10 +106,12 @@ export default function AssignEmployeesModal({
       setSelectedEmployeeIds(new Set());
       setPrimaryContactId(null);
       setAssignmentNotes("");
+      setAssignError(null);
     }
   }, [isOpen]);
 
   const toggleEmployeeSelection = (employeeId: number) => {
+    setAssignError(null);
     setSelectedEmployeeIds((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(employeeId)) {
@@ -144,7 +147,7 @@ export default function AssignEmployeesModal({
 
   const handleAssign = async () => {
     if (selectedEmployeeIds.size === 0) {
-      alert("Please select at least one employee");
+      setAssignError("Please select at least one employee.");
       return;
     }
 
@@ -152,6 +155,7 @@ export default function AssignEmployeesModal({
       primaryContactId || Array.from(selectedEmployeeIds)[0];
 
     setIsSubmitting(true);
+    setAssignError(null);
     try {
       await onAssign(
         Array.from(selectedEmployeeIds),
@@ -161,7 +165,10 @@ export default function AssignEmployeesModal({
       onClose();
     } catch (error) {
       console.error("Assignment failed:", error);
-      alert(error instanceof Error ? error.message : "Assignment failed");
+      const message =
+        error instanceof Error ? error.message : "Assignment failed.";
+      setAssignError(message);
+      // Keep modal open so user can fix (e.g. choose different employees if "already working")
     } finally {
       setIsSubmitting(false);
     }
@@ -400,6 +407,23 @@ export default function AssignEmployeesModal({
               rows={3}
             />
           </div>
+
+          {/* Inline error for assignment failures (e.g. employee already working) */}
+          {assignError && (
+            <div className="mt-4 p-4 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2">
+              <AlertCircle className="h-5 w-5 text-red-600 shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <p className="text-sm font-medium text-red-800">
+                  Assignment failed
+                </p>
+                <p className="text-sm text-red-700 mt-1">{assignError}</p>
+                <p className="text-xs text-red-600 mt-2">
+                  If an employee is already on another job, remove them and
+                  choose someone else, then try again.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Footer */}
