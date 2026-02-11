@@ -544,6 +544,7 @@ def get_agency_employees(account_id):
                 "lastName": emp.lastName,
                 "fullName": emp.fullName,
                 "name": emp.name,  # Legacy field
+                "mobile_number": emp.mobile_number,
                 "email": emp.email,
                 "specializations": emp.get_specializations_list(),
                 "role": emp.role,  # Legacy field
@@ -566,8 +567,8 @@ def get_agency_employees(account_id):
         raise ValueError("User not found")
 
 
-def add_agency_employee(account_id, firstName, lastName, email, specializations, middleName="", avatar=None, rating=None):
-    """Add a new employee to an agency with name breakdown and multi-specializations."""
+def add_agency_employee(account_id, firstName, lastName, mobile_number, specializations, middleName="", avatar=None, rating=None):
+    """Add a new employee to an agency with name breakdown and multi-specializations. Uses mobile_number (unique across all), not email."""
     import json
     try:
         user = Accounts.objects.get(accountID=account_id)
@@ -582,6 +583,13 @@ def add_agency_employee(account_id, firstName, lastName, email, specializations,
         if not lastName or not lastName.strip():
             raise ValueError("Last name is required")
         
+        # Validate mobile number (required, unique across all agency employees)
+        if not mobile_number or not str(mobile_number).strip():
+            raise ValueError("Mobile number is required")
+        mobile_number = str(mobile_number).strip()
+        if AgencyEmployee.objects.filter(mobile_number=mobile_number).exists():
+            raise ValueError("An employee with this mobile number already exists")
+        
         # Compute full name for legacy field
         name_parts = [firstName.strip()]
         if middleName and middleName.strip():
@@ -589,14 +597,15 @@ def add_agency_employee(account_id, firstName, lastName, email, specializations,
         name_parts.append(lastName.strip())
         full_name = " ".join(name_parts)
         
-        # Create the employee
+        # Create the employee (email left null for new employees)
         employee = AgencyEmployee.objects.create(
             agency=user,
             firstName=firstName.strip(),
             middleName=(middleName or "").strip(),
             lastName=lastName.strip(),
             name=full_name,  # Legacy field
-            email=email,
+            mobile_number=mobile_number,
+            email=None,
             specializations=json.dumps(specializations),
             role=specializations[0] if specializations else "",  # Legacy field - first specialization
             avatar=avatar,
@@ -610,6 +619,7 @@ def add_agency_employee(account_id, firstName, lastName, email, specializations,
             "lastName": employee.lastName,
             "fullName": employee.fullName,
             "name": employee.name,  # Legacy
+            "mobile_number": employee.mobile_number,
             "email": employee.email,
             "specializations": employee.get_specializations_list(),
             "role": employee.role,  # Legacy
@@ -629,7 +639,7 @@ def add_agency_employee(account_id, firstName, lastName, email, specializations,
         raise ValueError("User not found")
 
 
-def update_agency_employee(account_id, employee_id, firstName=None, lastName=None, middleName=None, email=None, specializations=None, avatar=None, isActive=None):
+def update_agency_employee(account_id, employee_id, firstName=None, lastName=None, middleName=None, mobile_number=None, email=None, specializations=None, avatar=None, isActive=None):
     """Update an existing agency employee."""
     import json
     try:
@@ -649,6 +659,14 @@ def update_agency_employee(account_id, employee_id, firstName=None, lastName=Non
         
         if middleName is not None:
             employee.middleName = middleName.strip()
+        
+        if mobile_number is not None:
+            mobile_number = str(mobile_number).strip()
+            if not mobile_number:
+                raise ValueError("Mobile number cannot be empty")
+            if AgencyEmployee.objects.filter(mobile_number=mobile_number).exclude(employeeID=employee_id).exists():
+                raise ValueError("An employee with this mobile number already exists")
+            employee.mobile_number = mobile_number
         
         if email is not None:
             employee.email = email
@@ -681,6 +699,7 @@ def update_agency_employee(account_id, employee_id, firstName=None, lastName=Non
             "lastName": employee.lastName,
             "fullName": employee.fullName,
             "name": employee.name,
+            "mobile_number": employee.mobile_number,
             "email": employee.email,
             "specializations": employee.get_specializations_list(),
             "role": employee.role,
@@ -1301,6 +1320,7 @@ def get_employee_performance(account_id, employee_id):
         return {
             "employeeId": employee.employeeID,
             "name": employee.name,
+            "mobile_number": employee.mobile_number,
             "email": employee.email,
             "role": employee.role,
             "avatar": employee.avatar,
@@ -1355,7 +1375,9 @@ def get_employee_leaderboard(account_id, sort_by='rating'):
         for rank, employee in enumerate(employees, start=1):
             leaderboard_data.append({
                 "employeeId": employee.employeeID,
+                "employee_id": employee.employeeID,
                 "name": employee.name,
+                "mobile_number": employee.mobile_number,
                 "email": employee.email,
                 "role": employee.role,
                 "avatar": employee.avatar,

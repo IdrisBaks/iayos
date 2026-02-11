@@ -162,7 +162,10 @@ class AgencyEmployee(models.Model):
     
     # Legacy name field (kept for backward compatibility during migration)
     name = models.CharField(max_length=255)
-    email = models.EmailField(max_length=255)
+    # Mobile number: required for new employees, unique across all agency employees
+    mobile_number = models.CharField(max_length=20, unique=True, null=True, blank=True)
+    # Email: optional (replaced by mobile_number in add-employee flow)
+    email = models.EmailField(max_length=255, null=True, blank=True)
     
     # Specializations as JSON array (NEW - replaces single role)
     specializations = models.TextField(default="[]", help_text="JSON array of specialization names")
@@ -242,7 +245,8 @@ class AgencyEmployee(models.Model):
         ]
     
     def __str__(self):
-        return f"{self.fullName} ({self.email}) - {self.agency.email}"
+        contact = self.mobile_number or self.email or "—"
+        return f"{self.fullName} ({contact}) - {self.agency.email}"
 
     @property
     def employeeId(self):

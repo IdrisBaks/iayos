@@ -778,14 +778,14 @@ def get_employees(request):
 
 @router.post("/employees", auth=cookie_auth)
 def add_employee(request):
-    """Add a new employee to the agency with name breakdown and multi-specializations."""
+    """Add a new employee to the agency with name breakdown and multi-specializations. Uses mobile_number (unique), not email."""
     try:
         import json
         account_id = request.auth.accountID
         firstName = request.POST.get("firstName")
         lastName = request.POST.get("lastName")
         middleName = request.POST.get("middleName", "")
-        email = request.POST.get("email")
+        mobile_number = request.POST.get("mobile_number") or request.POST.get("mobileNumber")
         
         # Handle specializations as JSON array
         specializations_raw = request.POST.get("specializations", "[]")
@@ -800,7 +800,7 @@ def add_employee(request):
         rating = float(request.POST.get("rating")) if request.POST.get("rating") else None
         
         result = services.add_agency_employee(
-            account_id, firstName, lastName, email, specializations,
+            account_id, firstName, lastName, mobile_number, specializations,
             middleName=middleName, avatar=avatar, rating=rating
         )
         return result
@@ -824,6 +824,7 @@ def update_employee(request, employee_id: int):
         firstName = body.get("firstName")
         lastName = body.get("lastName")
         middleName = body.get("middleName")
+        mobile_number = body.get("mobile_number") or body.get("mobileNumber")
         email = body.get("email")
         specializations = body.get("specializations")
         avatar = body.get("avatar")
@@ -834,6 +835,7 @@ def update_employee(request, employee_id: int):
             firstName=firstName,
             lastName=lastName,
             middleName=middleName,
+            mobile_number=mobile_number,
             email=email,
             specializations=specializations,
             avatar=avatar,

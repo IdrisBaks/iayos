@@ -1016,10 +1016,18 @@ def approve_backjob(request, dispute_id: int):
     Admin approves a backjob request.
     Changes status from OPEN to UNDER_REVIEW and notifies the worker/agency.
     """
+    import json
     from accounts.models import JobDispute, Notification, Agency, JobLog
     
     try:
-        body = request.data if hasattr(request, 'data') else {}
+        # Parse JSON body (Django Ninja request may not have .data)
+        if getattr(request, 'body', None):
+            try:
+                body = json.loads(request.body.decode('utf-8')) if request.body else {}
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                body = {}
+        else:
+            body = getattr(request, 'data', None) or {}
         admin_notes = body.get('notes', '')
         priority = body.get('priority', 'MEDIUM')
         

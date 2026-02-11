@@ -79,7 +79,8 @@ class LeaderboardEmployeeSchema(Schema):
     """Schema for employee in leaderboard"""
     employeeId: int
     name: str
-    email: str
+    mobile_number: Optional[str] = None
+    email: Optional[str] = None
     role: str
     avatar: Optional[str]
     rating: Optional[float]

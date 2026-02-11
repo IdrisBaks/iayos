@@ -38,7 +38,8 @@ interface Employee {
   lastName?: string;
   fullName?: string;
   name: string;
-  email: string;
+  mobile_number?: string;
+  email?: string;
   specializations?: string[];
   role?: string;
   avatar?: string | null;
@@ -54,7 +55,8 @@ interface Employee {
 interface PerformanceStats {
   employee_id: number;
   name: string;
-  email: string;
+  mobile_number?: string;
+  email?: string;
   role: string;
   rating: number;
   total_jobs_completed: number;
@@ -69,7 +71,8 @@ interface PerformanceStats {
 interface LeaderboardEntry {
   employee_id: number;
   name: string;
-  email: string;
+  mobile_number?: string;
+  email?: string;
   role: string;
   rating: number;
   total_jobs_completed: number;
@@ -102,7 +105,7 @@ export default function EmployeesPage() {
   const [firstName, setFirstName] = useState("");
   const [middleName, setMiddleName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
+  const [mobileNumber, setMobileNumber] = useState("");
   const [selectedSpecializations, setSelectedSpecializations] = useState<string[]>([]);
 
   // Edit Employee modal state
@@ -110,7 +113,7 @@ export default function EmployeesPage() {
   const [editFirstName, setEditFirstName] = useState("");
   const [editMiddleName, setEditMiddleName] = useState("");
   const [editLastName, setEditLastName] = useState("");
-  const [editEmail, setEditEmail] = useState("");
+  const [editMobileNumber, setEditMobileNumber] = useState("");
   const [editSpecializations, setEditSpecializations] = useState<string[]>([]);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
@@ -254,7 +257,7 @@ export default function EmployeesPage() {
     setEditFirstName(emp.firstName || "");
     setEditMiddleName(emp.middleName || "");
     setEditLastName(emp.lastName || "");
-    setEditEmail(emp.email);
+    setEditMobileNumber(emp.mobile_number || "");
     setEditSpecializations(emp.specializations || (emp.role ? [emp.role] : []));
   };
 
@@ -281,6 +284,11 @@ export default function EmployeesPage() {
       toast.error("First name and last name are required");
       return;
     }
+
+    if (!editMobileNumber.trim()) {
+      toast.error("Mobile number is required");
+      return;
+    }
     
     if (editSpecializations.length === 0) {
       toast.error("At least one specialization is required");
@@ -300,7 +308,7 @@ export default function EmployeesPage() {
           firstName: editFirstName.trim(),
           middleName: editMiddleName.trim(),
           lastName: editLastName.trim(),
-          email: editEmail,
+          mobile_number: editMobileNumber.trim(),
           specializations: editSpecializations,
         }),
       });
@@ -327,8 +335,8 @@ export default function EmployeesPage() {
       return;
     }
 
-    if (!email) {
-      toast.error("Email is required");
+    if (!mobileNumber.trim()) {
+      toast.error("Mobile number is required");
       return;
     }
 
@@ -342,7 +350,7 @@ export default function EmployeesPage() {
       formData.append("firstName", firstName.trim());
       formData.append("middleName", middleName.trim());
       formData.append("lastName", lastName.trim());
-      formData.append("email", email);
+      formData.append("mobile_number", mobileNumber.trim());
       formData.append("specializations", JSON.stringify(selectedSpecializations));
 
       const res = await fetch(`${API_BASE}/api/agency/employees`, {
@@ -356,7 +364,7 @@ export default function EmployeesPage() {
         setFirstName("");
         setMiddleName("");
         setLastName("");
-        setEmail("");
+        setMobileNumber("");
         setSelectedSpecializations([]);
         fetchEmployees();
       } else {
@@ -655,10 +663,11 @@ export default function EmployeesPage() {
                       onChange={(e) => setMiddleName(e.target.value)}
                     />
                     <Input
-                      placeholder="Email *"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Mobile number *"
+                      type="tel"
+                      value={mobileNumber}
+                      onChange={(e) => setMobileNumber(e.target.value)}
+                      maxLength={20}
                     />
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -750,7 +759,7 @@ export default function EmployeesPage() {
                             <div className="text-sm text-gray-600">
                               {(emp.specializations && emp.specializations.length > 0) 
                                 ? emp.specializations.join(", ") 
-                                : emp.role} • {emp.email}
+                                : emp.role} • {emp.mobile_number || emp.email || "—"}
                             </div>
                             <div className="flex items-center gap-4 mt-1">
                               <Rating value={emp.rating} />
@@ -868,7 +877,7 @@ export default function EmployeesPage() {
                             {entry.name}
                           </div>
                           <div className="text-sm text-gray-600">
-                            {entry.role} • {entry.email}
+                            {entry.role} • {entry.mobile_number || entry.email || "—"}
                           </div>
                         </div>
                         <div className="flex items-center gap-6 text-sm">
@@ -1170,13 +1179,14 @@ export default function EmployeesPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Email *
+                    Mobile number *
                   </label>
                   <Input
-                    type="email"
-                    value={editEmail}
-                    onChange={(e) => setEditEmail(e.target.value)}
-                    placeholder="Email address"
+                    type="tel"
+                    value={editMobileNumber}
+                    onChange={(e) => setEditMobileNumber(e.target.value)}
+                    placeholder="Mobile number"
+                    maxLength={20}
                   />
                 </div>
                 <div>

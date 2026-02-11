@@ -60,7 +60,7 @@ const FAQ_CATEGORIES = [
     questions: [
       {
         q: "How do I add employees to my agency?",
-        a: "Go to the Employees page and click 'Add Employee'. You can invite workers by email or add them manually with their details.",
+        a: "Go to the Employees page and click 'Add Employee'. Add workers manually with their name, mobile number (unique), and specializations.",
       },
       {
         q: "Can I assign employees to specific jobs?",
